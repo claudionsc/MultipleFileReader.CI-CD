@@ -1,28 +1,19 @@
-name: CI PIPELINE
+
+name: CI/CD Pipeline
 
 on:
   push:
     branches:
       - main
-      - hom
-      - 'feature/**'
+
   pull_request:
     branches:
-      - hom
       - main
 
-permissions:
-  contents: read
-
-concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
-  build:
-    name: Build e testes
+  ci:
+    name: Continuous Integration
     runs-on: ubuntu-latest
-    timeout-minutes: 15
 
     steps:
       - name: Checkout
@@ -40,4 +31,19 @@ jobs:
         run: dotnet build --configuration Release --no-restore
 
       - name: Test
-        run: dotnet test --configuration Release --no-build --logger "console;verbosity=normal"
+        run: dotnet test --configuration Release --no-build
+
+  cd:
+    name: Continuous Deployment
+    runs-on: ubuntu-latest
+
+    needs: ci
+
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Deploy
+        run: echo "Deploying application..."
