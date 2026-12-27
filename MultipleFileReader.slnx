@@ -1,4 +1,4 @@
 <Solution>
-  <Project Path="MFR.Tests/MFR.Tests.csproj" />
-  <Project Path="MultipleFileReader.csproj" />
+  <Project Path="src/MultipleFileReader/MultipleFileReader.csproj" />
+  <Project Path="tests/MFR.Tests/MFR.Tests.csproj" />
 </Solution>

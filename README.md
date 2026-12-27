@@ -9,7 +9,7 @@ Para cada arquivo recebido, o sistema calcula o **hash SHA-256** do conteúdo �
 - Upload de **múltiplos arquivos** (input `multiple`, com drag & drop no front).
 - Dois caminhos de processamento:
   - **Sequencial**: percorre os arquivos com um `foreach`.
-  - **Paralelo (CPU-bound)**: usa `Parallel.ForEach` + `ConcurrentBag`.
+  - **Paralelo (CPU-bound)**: usa `Parallel.For` gravando em um array indexado (mantém a ordem dos arquivos).
 - Cálculo do hash SHA-256 de cada arquivo.
 - Cronometragem (`Stopwatch`) impressa no console do servidor para comparar os tempos.
 - Front simples servido pelo próprio backend (página estática).
@@ -18,13 +18,18 @@ Para cada arquivo recebido, o sistema calcula o **hash SHA-256** do conteúdo �
 
 ```
 MultipleFileReader/
-├── Controllers/MultipleFileReader.cs   # endpoints de upload
-├── Services/FileService.cs            # lógica de processamento (seq. e paralelo)
-├── Interface/IFileServices.cs         # contrato do serviço
-├── FileModel.cs                       # modelo retornado ao cliente
-├── FileUploadOperationFilter.cs       # ajuste do Swagger p/ upload multiple
-├── wwwroot/index.html                 # frontend (input multiple + botões)
-└── Program.cs                         # configuração da app (swagger, estáticos)
+├── MultipleFileReader.slnx
+├── src/
+│   └── MultipleFileReader/
+│       ├── Controllers/MultipleFileReader.cs   # endpoints de upload
+│       ├── Services/FileService.cs            # lógica de processamento (seq. e paralelo)
+│       ├── Interface/IFileServices.cs         # contrato do serviço
+│       ├── FileModel.cs                       # modelo retornado ao cliente
+│       ├── FileUploadOperationFilter.cs       # ajuste do Swagger p/ upload multiple
+│       ├── wwwroot/index.html                 # frontend (input multiple + botões)
+│       └── Program.cs                         # configuração da app (swagger, estáticos)
+└── tests/
+    └── MFR.Tests/                             # testes unitários (xUnit)
 ```
 
 ## Endpoints
@@ -56,10 +61,10 @@ Ambos recebem `multipart/form-data` com o campo `files` (um ou mais arquivos) e 
 
 ## Como rodar
 
-Na pasta do projeto:
+Na raiz do repositório:
 
 ```powershell
-dotnet run
+dotnet run --project src/MultipleFileReader
 ```
 
 Acesse `http://localhost:5264/` (ou `https://localhost:7212/` se usar o profile `https`).
@@ -67,10 +72,18 @@ Acesse `http://localhost:5264/` (ou `https://localhost:7212/` se usar o profile 
 Para rodar com HTTPS:
 
 ```powershell
-dotnet run --launch-profile https
+dotnet run --project src/MultipleFileReader --launch-profile https
 ```
 
 > Abra o endereço **no navegador** (não dê duplo clique no `wwwroot/index.html`, pois abrir por `file://` gera erro de CORS/origem).
+
+## Testes automatizados
+
+Na raiz do repositório:
+
+```powershell
+dotnet test
+```
 
 ## Como testar e observar os resultados
 
